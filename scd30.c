@@ -207,7 +207,7 @@ esp_err_t scd30_get_measurement_interval(i2c_dev_t *dev, uint16_t *interval_seco
 
 esp_err_t scd30_set_measurement_interval(i2c_dev_t *dev, uint16_t interval_seconds)
 {
-    CHECK_ARG(interval_seconds > 2 && interval_seconds < 1800);
+    CHECK_ARG(interval_seconds >= 2 && interval_seconds <= 1800);
     return execute_cmd(dev, CMD_SET_MEASUREMENT_INTERVAL, 1, &interval_seconds, 1, NULL, 0);
 }
 
@@ -255,12 +255,17 @@ esp_err_t scd30_get_automatic_self_calibration(i2c_dev_t *dev, bool *enabled)
 {
     CHECK_ARG(enabled);
 
-    return execute_cmd(dev, CMD_ACTIVATE_AUTOMATIC_SELF_CALIBRATION, 1, NULL, 0, (uint16_t *)enabled, 1);
+    uint16_t e;
+    CHECK(execute_cmd(dev, CMD_ACTIVATE_AUTOMATIC_SELF_CALIBRATION, 1, NULL, 0, &e, 1));
+    *enabled = e != 0;
+
+    return ESP_OK;
 }
 
 esp_err_t scd30_set_automatic_self_calibration(i2c_dev_t *dev, bool enabled)
 {
-    return execute_cmd(dev, CMD_ACTIVATE_AUTOMATIC_SELF_CALIBRATION, 1, (uint16_t *)&enabled, 1, NULL, 0);
+    uint16_t e = enabled;
+    return execute_cmd(dev, CMD_ACTIVATE_AUTOMATIC_SELF_CALIBRATION, 1, &e, 1, NULL, 0);
 }
 
 esp_err_t scd30_get_forced_recalibration_value(i2c_dev_t *dev, uint16_t *correction_value)
